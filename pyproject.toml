@@ -1,0 +1,24 @@
+[project]
+name = "footballsoccerapi"
+version = "1.0.0"
+description = "Client for footballsoccerapi.com — 680,000 matches back to 2012, with prices, statistics and lineups."
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+keywords = ["football", "soccer", "api", "results", "fixtures", "odds", "statistics"]
+
+# No dependencies, deliberately. The standard library can do this, and a
+# client that drags in a stack is a client that breaks when the stack moves.
+dependencies = []
+
+[project.urls]
+Homepage = "https://footballsoccerapi.com"
+Documentation = "https://footballsoccerapi.com/documentation"
+Source = "https://github.com/FootballSoccerAPI/footballsoccerapi-python"
+
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+packages = ["footballsoccerapi"]
