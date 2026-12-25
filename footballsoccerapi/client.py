@@ -1,7 +1,7 @@
 """The client for footballsoccerapi.com.
 
 Standard library only. No requests, no httpx, nothing to keep in step with
-anything else — it will still import in five years.
+anything else, it will still import in five years.
 
 Every method returns the decoded response with its meta intact, because the
 meta is where the API says how old the data is and how many rows matched.
@@ -27,6 +27,7 @@ from .errors import (
     TransportError,
 )
 
+VERSION = "1.0.0"
 DEFAULT_BASE = "https://api.footballsoccerapi.com"
 
 
@@ -66,6 +67,9 @@ class Client:
 
     def request(self, path: str, **params: Any) -> Dict[str, Any]:
         """One request. Returns ``{"data": ..., "meta": {...}}``."""
+        return self._ask(path, params, self.retry_on_rate_limit)
+
+    def _ask(self, path: str, params: Dict[str, Any], retry: bool) -> Dict[str, Any]:
         clean = {
             k: ("true" if v is True else "false" if v is False else v)
             for k, v in params.items()
@@ -78,18 +82,22 @@ class Client:
 
         req = urllib.request.Request(
             url,
-            headers={"X-API-Key": self.key, "Accept": "application/json"},
+            headers={
+                "X-API-Key": self.key,
+                "Accept": "application/json",
+                "User-Agent": f"footballsoccerapi-python/{VERSION}",
+            },
         )
 
         try:
             with urllib.request.urlopen(req, timeout=self.timeout) as res:
                 payload = json.loads(res.read().decode("utf-8"))
         except urllib.error.HTTPError as err:
-            return self._raise_for(err, path, params)
-        except urllib.error.URLError as err:
+            return self._refused(err, path, params, retry)
+        except OSError as err:  # no connection, or one that went quiet part way
             raise TransportError(0, "connection_failed",
-                                 f"Could not reach the API: {err.reason}") from err
-        except json.JSONDecodeError as err:
+                                 f"Could not reach the API: {getattr(err, 'reason', err)}") from err
+        except ValueError as err:
             # Not JSON means something in front of the API answered rather than
             # the API itself. Saying so sends you to the right layer.
             raise TransportError(
@@ -101,8 +109,8 @@ class Client:
         self.last_meta = payload.get("meta", {})
         return {"data": payload.get("data"), "meta": self.last_meta}
 
-    def _raise_for(self, err: urllib.error.HTTPError, path: str,
-                   params: Dict[str, Any]) -> Dict[str, Any]:
+    def _refused(self, err: urllib.error.HTTPError, path: str,
+                 params: Dict[str, Any], retry: bool) -> Dict[str, Any]:
         status = err.code
 
         try:
@@ -120,13 +128,14 @@ class Client:
         request_id = (payload.get("meta") or {}).get("request_id")
 
         if status == 429:
-            wait = max(1, int(err.headers.get("Retry-After", 1)))
+            after = err.headers.get("Retry-After", "")
+            wait = max(1, int(after)) if after.isdigit() else 1
 
-            # Retried once using the API's own figure. Guessing a backoff when
-            # the response says exactly how long to wait is worse for both.
-            if self.retry_on_rate_limit:
+            # Tried once more after a short wait, using the API's own figure.
+            # A day's calls that are spent ask for hours, so that is not waited for.
+            if retry and wait <= 60:
                 time.sleep(wait)
-                return self.request(path, **params)
+                return self._ask(path, params, False)
 
             raise RateLimitError(status, code, message, request_id, detail,
                                  retry_after=wait)
@@ -150,7 +159,7 @@ class Client:
         """Several matches in one request.
 
         Chunked to fifty because that is the limit, so a longer list is handled
-        rather than refused. Each id costs one call against your rate limit —
+        rather than refused. Each id costs one call against your rate limit:
         what batching saves is round trips, not quota.
         """
         ids = list(match_ids)
@@ -175,10 +184,10 @@ class Client:
         Uses the cursor rather than page numbers. A cursor pages by sort
         position, so the ten-thousandth page is as quick as the first and a
         match arriving mid-walk cannot shift the boundary and make you skip a
-        row — which counting pages yourself will eventually do.
+        row, which counting pages yourself will eventually do.
         """
-        cursor = None
-        filters.setdefault("limit", 500)
+        cursor: Optional[str] = None
+        filters.setdefault("limit", 100)
 
         while True:
             res = self.matches(cursor=cursor, **filters)
@@ -186,11 +195,30 @@ class Client:
             for row in res["data"] or []:
                 yield row
 
-            cursor = res["meta"].get("next_cursor")
-            if not cursor:
+            following = res["meta"].get("next_cursor")
+            if not following:
                 return
+            if following == cursor:
+                raise TransportError(0, "same_page", "The API gave the same page twice, so the walk was stopped.")
+            cursor = following
+
+    def results_yesterday(self, **params: Any) -> Dict[str, Any]:
+        """Every result of yesterday. The main call of a free key."""
+        return self.request("/v1/results/yesterday", **params)
+
+    def results_latest(self, **params: Any) -> Dict[str, Any]:
+        """The latest results your plan reads."""
+        return self.request("/v1/results/latest", **params)
+
+    def fixtures_upcoming(self, **params: Any) -> Dict[str, Any]:
+        """What is still to be played."""
+        return self.request("/v1/fixtures/upcoming", **params)
 
     # ----------------------------------------------------------------- clubs
+
+    def teams(self, **params: Any) -> Dict[str, Any]:
+        """Find a club by name, in any spelling."""
+        return self.request("/v1/teams", **params)
 
     def team(self, team_id: str) -> Dict[str, Any]:
         return self.request(f"/v1/teams/{team_id}")

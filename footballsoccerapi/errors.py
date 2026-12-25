@@ -1,6 +1,6 @@
 """Errors that explain themselves.
 
-The API never sends a bare status code — a refusal names the plan it needs, a
+The API never sends a bare status code, a refusal names the plan it needs, a
 rate limit says how long to wait, a bad id says which one. Raising a plain
 exception would throw all of that away and leave the caller holding a number,
 having to re-read a response they no longer have.
@@ -62,4 +62,4 @@ class NotFoundError(ApiError):
 
 
 class TransportError(ApiError):
-    """Something other than the API answered — a proxy, or a challenge page."""
+    """Something other than the API answered, a proxy, or a challenge page."""

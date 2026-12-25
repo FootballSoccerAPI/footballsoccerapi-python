@@ -1,24 +1,45 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
 [project]
 name = "footballsoccerapi"
 version = "1.0.0"
-description = "Client for footballsoccerapi.com — 680,000 matches back to 2012, with prices, statistics and lineups."
+description = "Official Python client for the Football Soccer API: football results since 2012, live scores, fixtures, league tables, lineups and team statistics."
 readme = "README.md"
 requires-python = ">=3.9"
-license = { text = "MIT" }
-keywords = ["football", "soccer", "api", "results", "fixtures", "odds", "statistics"]
-
-# No dependencies, deliberately. The standard library can do this, and a
-# client that drags in a stack is a client that breaks when the stack moves.
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Football Soccer API" }]
+keywords = ["football", "soccer", "football api", "soccer api", "football data", "football results", "live scores", "league tables", "fixtures", "lineups", "premier league", "sports data", "sdk"]
+classifiers = [
+    "Development Status :: 5 - Production/Stable",
+    "Intended Audience :: Developers",
+    "Intended Audience :: Science/Research",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Topic :: Games/Entertainment",
+    "Topic :: Software Development :: Libraries :: Python Modules",
+    "Typing :: Typed",
+]
 dependencies = []
+
+[project.optional-dependencies]
+dev = ["pytest>=7"]
 
 [project.urls]
 Homepage = "https://footballsoccerapi.com"
 Documentation = "https://footballsoccerapi.com/documentation"
 Source = "https://github.com/FootballSoccerAPI/footballsoccerapi-python"
-
-[build-system]
-requires = ["setuptools>=61"]
-build-backend = "setuptools.build_meta"
+Issues = "https://github.com/FootballSoccerAPI/footballsoccerapi-python/issues"
+Support = "https://footballsoccerapi.com/support"
 
 [tool.setuptools]
 packages = ["footballsoccerapi"]
+
+[tool.setuptools.package-data]
+footballsoccerapi = ["py.typed"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

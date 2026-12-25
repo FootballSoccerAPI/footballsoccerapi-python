@@ -1,12 +1,23 @@
-# FootballSoccerAPI.com - Python SDK
+# Football API for Python
 
-The official Python client for [footballsoccerapi.com](https://footballsoccerapi.com) — 680,000
-matches back to 2012 across 158 countries, with kickoff prices, team statistics, lineups and live
-scores.
+The official Python client for the **[Football Soccer API](https://footballsoccerapi.com)**: football results since 2012, live scores, fixtures, league tables, lineups and team statistics from 158 countries.
 
-**No dependencies.** Standard library only. It will still import in five years.
+```bash
+pip install git+https://github.com/FootballSoccerAPI/footballsoccerapi-python
+```
 
-There are two versions in here. Start with the simple one.
+```python
+from footballsoccerapi import Client
+
+api = Client()   # reads FSAPI_KEY from the environment
+
+for m in api.results_yesterday(country="England")["data"]:
+    print(m["home_team_name"], m["home_goals"], "-", m["away_goals"], m["away_team_name"])
+```
+
+Python 3.9 or newer. Standard library only: nothing else is installed.
+
+There are two versions in here: one file with three functions, and the full client.
 
 ---
 
@@ -48,14 +59,9 @@ api = Client()                 # reads FSAPI_KEY
 FSAPI_KEY=fsa_live_... python your-script.py
 ```
 
-The environment version is worth the extra step, especially in a notebook — a key written into a
-cell ends up in a screenshot, a repository or a shared file eventually, and then it has to be
-rotated.
+The environment is safer, above all in a notebook: a key written into a cell ends up in a screenshot or a shared file.
 
-**A free key takes a minute and needs no card:**
-[footballsoccerapi.com/free-key](https://footballsoccerapi.com/free-key). It reaches eleven
-endpoints on a one to seven day delay — enough to build something real before deciding whether to
-pay.
+A [free key](https://footballsoccerapi.com/free-key) takes a minute and needs no card. It reads yesterday, as one whole day, at 50 calls a day. [The plans](https://footballsoccerapi.com/pricing) add league tables, live scores, fixtures ahead and every season since 2012.
 
 ---
 
@@ -72,15 +78,9 @@ for m in res["data"]:
     print(f"{m['home_team_name']} {m['home_goals']}-{m['away_goals']} {m['away_team_name']}")
 ```
 
-Install by cloning, or from the repository directly:
-
-```bash
-pip install git+https://github.com/FootballSoccerAPI/footballsoccerapi-python.git
-```
-
 ### Straight into pandas
 
-The client does not import pandas and does not depend on it — but a response is plain dicts, so it
+The client does not import pandas and does not depend on it, but a response is plain dicts, so it
 goes into a DataFrame with no adapter:
 
 ```python
@@ -95,7 +95,7 @@ df.groupby("league_name")["total_goals"].mean()
 
 A field we do not hold comes back as `None` rather than vanishing from the response, so a column is
 always present and pandas reads it as `NaN`. Counting those is how you check coverage before
-trusting an average — see `examples/into_pandas.py`.
+trusting an average, see `examples/into_pandas.py`.
 
 ### Errors that explain themselves
 
@@ -107,7 +107,7 @@ from footballsoccerapi import PlanRequiredError, RateLimitError
 try:
     api.live()
 except PlanRequiredError as e:
-    print(f"Needs {e.needs_plan}, you have {e.your_plan} — {e.upgrade_url}")
+    print(f"Needs {e.needs_plan}, you have {e.your_plan}, {e.upgrade_url}")
 except RateLimitError as e:
     print(f"Wait {e.retry_after}s")
 ```
@@ -117,7 +117,7 @@ the response tells you the answer is worse for both sides. Pass `retry_on_rate_l
 handle it yourself.
 
 A response that is not JSON raises `TransportError` saying so, rather than a confusing decode
-error — that means something between you and the API answered, usually a proxy or a challenge page,
+error, that means something between you and the API answered, usually a proxy or a challenge page,
 and knowing which layer failed saves an hour.
 
 ### Walking large sets
@@ -137,7 +137,7 @@ matches = api.matches_by_ids(["mt_0CXSZRJ", "mt_087EP2A", ...])
 ```
 
 Fifty ids in one request instead of fifty requests; longer lists are chunked rather than refused.
-Each id costs one call against your rate limit, the same as fetching them separately — what
+Each id costs one call against your rate limit, the same as fetching them separately, what
 batching saves is round trips, not quota.
 
 ### The meta comes back with the data
@@ -158,29 +158,30 @@ a figure being quoted without its base.
 ## Examples
 
 ```bash
-export FSAPI_KEY=your_key
+export FSAPI_KEY="the key from your account"
 
 python examples/simple.py          # the simple client, start to finish
-python examples/quickstart.py      # recent results, with prices
+python examples/quickstart.py      # recent results
 python examples/walk_a_season.py   # walk a season with the cursor
 python examples/into_pandas.py     # into a DataFrame (needs pandas)
 ```
+
+`quickstart.py` runs on a free key. The others read a whole season, so they need the Archive plan.
 
 ---
 
 ## Ids
 
-Ids carry their type — `mt_` for a match, `lg_` for a competition, `tm_` for a club, `vn_` for a
+Ids carry their type, `mt_` for a match, `lg_` for a competition, `tm_` for a club, `vn_` for a
 ground. A club id passed where a competition belongs fails loudly instead of quietly returning the
 wrong thing, and raw integers are refused.
 
 ## What is in the archive
 
-680,916 matches from July 2012, across 928 competitions and 16,621 clubs. Kickoff prices on 53.7%,
-full-time results on 97.1%, team statistics on 132,441 matches, lineups and formations on 116,309.
+Matches from July 2012 onwards across more than 900 competitions, with goals, cards, corners, shots, possession, lineups, formations, referees and grounds where the competition publishes them.
 
 Coverage varies by competition, and **every competition and season publishes its own fill rate per
-field**. That is the figure to build against rather than an archive-wide average — a field can be
+field**. That is the figure to build against rather than an archive-wide average, a field can be
 near complete in one competition and absent from another.
 
 ## Documentation
@@ -188,11 +189,10 @@ near complete in one competition and absent from another.
 - [Every endpoint](https://footballsoccerapi.com/documentation)
 - [OpenAPI spec](https://footballsoccerapi.com/v1/openapi.json) and
   [Postman collection](https://footballsoccerapi.com/v1/postman.json)
-- [The PHP client](https://github.com/FootballSoccerAPI/footballsoccerapi-php), if you are here by
-  mistake
+- [The PHP client](https://github.com/FootballSoccerAPI/footballsoccerapi-php)
 - [Status](https://footballsoccerapi.com/status) and
   [support](https://footballsoccerapi.com/support)
 
 ## Licence
 
-MIT.
+MIT, see [LICENSE](LICENSE). The data is under the [API's terms](https://footballsoccerapi.com/terms).

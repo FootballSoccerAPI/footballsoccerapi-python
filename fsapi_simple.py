@@ -1,4 +1,4 @@
-"""footballsoccerapi.com — the simple version.
+"""footballsoccerapi.com: the simple version.
 
 One file, three functions, no classes, nothing to install. Drop it next to
 your script or notebook and import it.
@@ -7,8 +7,8 @@ your script or notebook and import it.
 
     matches = fsapi_get("/v1/matches", country="England", limit=5)
 
-The package in footballsoccerapi/ does more — typed exceptions, cursor
-walking, batch chunking — and you should use it if you are building something
+The package in footballsoccerapi/ does more, typed exceptions, cursor
+walking, batch chunking, and you should use it if you are building something
 that has to keep working. This is for the other case: a notebook, a script, a
 quick check of whether the data is what you need before committing to it.
 
@@ -65,7 +65,8 @@ def fsapi_call(path: str, **params: Any) -> Dict[str, Any]:
         url += "?" + urllib.parse.urlencode(clean)
 
     req = urllib.request.Request(
-        url, headers={"X-API-Key": key, "Accept": "application/json"}
+        url, headers={"X-API-Key": key, "Accept": "application/json",
+                      "User-Agent": "footballsoccerapi-python/1.0.0"}
     )
 
     try:
@@ -75,7 +76,7 @@ def fsapi_call(path: str, **params: Any) -> Dict[str, Any]:
         try:
             detail = json.loads(err.read().decode("utf-8")).get("error", {})
         except Exception:
-            # Not JSON means something other than the API answered — a proxy,
+            # Not JSON means something other than the API answered, a proxy,
             # or a challenge page. Worth saying, it points at the right layer.
             raise RuntimeError(
                 f"The API returned {err.code} without a JSON body. Something between "
@@ -104,7 +105,7 @@ def fsapi_walk(path: str, **params: Any) -> Iterator[Dict[str, Any]]:
     without you counting pages.
     """
     cursor: Optional[str] = None
-    params.setdefault("limit", 500)
+    params.setdefault("limit", 100)
 
     while True:
         res = fsapi_call(path, cursor=cursor, **params)

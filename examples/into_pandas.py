@@ -1,6 +1,6 @@
 """Straight into a DataFrame.
 
-The client has no dependencies and does not import pandas — but a response is
+The client has no dependencies and does not import pandas, but a response is
 plain dicts, so it goes into one without any adapter or helper. This is what
 most people will actually do with it, so it is worth showing rather than
 leaving to be worked out.
@@ -52,4 +52,4 @@ print(
 # A field we do not hold comes back as None rather than vanishing, so a column
 # is always there and pandas reads it as NaN. Counting them is how you check
 # coverage before trusting an average.
-print(f"\nmatches with a kickoff price: {df['kickoff_book_pct'].notna().sum()} of {len(df)}")
+print(f"\nmatches with a score: {df['home_goals'].notna().sum()} of {len(df)}")

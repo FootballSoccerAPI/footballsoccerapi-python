@@ -9,7 +9,7 @@
         print(m["home_team_name"], m["home_goals"], "-", m["away_goals"], m["away_team_name"])
 """
 
-from .client import Client, DEFAULT_BASE
+from .client import DEFAULT_BASE, VERSION as __version__, Client
 from .errors import (
     ApiError,
     NotFoundError,
@@ -17,8 +17,6 @@ from .errors import (
     RateLimitError,
     TransportError,
 )
-
-__version__ = "1.0.0"
 
 __all__ = [
     "Client",
@@ -28,4 +26,5 @@ __all__ = [
     "PlanRequiredError",
     "RateLimitError",
     "TransportError",
+    "__version__",
 ]
