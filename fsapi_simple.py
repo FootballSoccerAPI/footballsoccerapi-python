@@ -17,6 +17,7 @@ Set your key at the top, or in the environment as FSAPI_KEY.
 
 from __future__ import annotations
 
+import http.client
 import json
 import os
 import urllib.error
@@ -66,7 +67,7 @@ def fsapi_call(path: str, **params: Any) -> Dict[str, Any]:
 
     req = urllib.request.Request(
         url, headers={"X-API-Key": key, "Accept": "application/json",
-                      "User-Agent": "footballsoccerapi-python/1.0.0"}
+                      "User-Agent": "footballsoccerapi-python/1.0.1"}
     )
 
     try:
@@ -92,8 +93,8 @@ def fsapi_call(path: str, **params: Any) -> Dict[str, Any]:
                         f"you have {detail.get('your_plan', 'none')}.")
 
         raise RuntimeError(message) from err
-    except urllib.error.URLError as err:
-        raise RuntimeError(f"Could not reach the API: {err.reason}") from err
+    except (OSError, http.client.HTTPException) as err:  # no connection, or one that stopped part way
+        raise RuntimeError(f"Could not reach the API: {getattr(err, 'reason', err)}") from err
 
     return {"data": payload.get("data"), "meta": payload.get("meta", {})}
 

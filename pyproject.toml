@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "footballsoccerapi"
-version = "1.0.0"
+version = "1.0.1"
 description = "Official Python client for the Football Soccer API: football results since 2012, live scores, fixtures, league tables, lineups and team statistics."
 readme = "README.md"
 requires-python = ">=3.9"

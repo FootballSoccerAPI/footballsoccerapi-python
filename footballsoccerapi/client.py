@@ -11,6 +11,7 @@ figure being quoted without its base.
 
 from __future__ import annotations
 
+import http.client
 import json
 import os
 import time
@@ -27,7 +28,7 @@ from .errors import (
     TransportError,
 )
 
-VERSION = "1.0.0"
+VERSION = "1.0.1"
 DEFAULT_BASE = "https://api.footballsoccerapi.com"
 
 
@@ -94,7 +95,7 @@ class Client:
                 payload = json.loads(res.read().decode("utf-8"))
         except urllib.error.HTTPError as err:
             return self._refused(err, path, params, retry)
-        except OSError as err:  # no connection, or one that went quiet part way
+        except (OSError, http.client.HTTPException) as err:  # no connection, or one that stopped part way
             raise TransportError(0, "connection_failed",
                                  f"Could not reach the API: {getattr(err, 'reason', err)}") from err
         except ValueError as err:

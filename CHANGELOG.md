@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.1
+
+- An answer that breaks off part way raises `TransportError`, like any other lost connection. Before, Python's own `IncompleteRead` came through.
+- `fsapi_simple.py` handles it too.
+
 ## 1.0.0
 
 - The first release.
