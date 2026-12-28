@@ -76,6 +76,8 @@ def test_data_and_meta_come_back_and_the_key_is_in_the_header(fake, api):
     ("team_match_stats", ["tm_1"], "/v1/teams/tm_1/match-stats"), ("head_to_head", ["tm_1", "tm_2"], "/v1/teams/tm_1/head-to-head/tm_2"),
     ("distance", ["tm_1", "tm_2"], "/v1/teams/tm_1/distance/tm_2"), ("leagues", [], "/v1/leagues"), ("league_season_stats", ["lg_1", 2025], "/v1/leagues/lg_1/seasons/2025/stats"),
     ("standings", ["lg_1", 2025], "/v1/standings/lg_1/2025"), ("countries", [], "/v1/countries"), ("grounds", [], "/v1/grounds"), ("live", [], "/v1/live"),
+    ("live_match", ["mt_1"], "/v1/live/mt_1"), ("match_events", ["mt_1"], "/v1/matches/mt_1/events"), ("results_today", [], "/v1/results/today"), ("results", ["2026-08-01", "2026-08-31"], "/v1/results?date_from=2026-08-01&date_to=2026-08-31"),
+    ("fixtures_today", [], "/v1/fixtures/today"), ("league", ["lg_1"], "/v1/leagues/lg_1"), ("league_players", ["lg_1", 2025], "/v1/leagues/lg_1/seasons/2025/players"), ("team_matches", ["tm_1"], "/v1/teams/tm_1/matches"),
 ])
 def test_every_method_calls_its_own_endpoint(fake, api, name, args, path):
     fake.say(ok([]))
@@ -142,3 +144,9 @@ def test_a_missing_key_is_said_plainly(monkeypatch):
     monkeypatch.delenv("FSAPI_KEY", raising=False)
     with pytest.raises(ValueError, match="free key"):
         Client()
+
+
+def test_the_table_on_a_day_and_at_home(fake, api):
+    fake.say(ok({"table": []}))
+    api.standings("lg_1", 2025, as_of="2026-01-01", venue="home")
+    assert fake.calls[0][0] == "/v1/standings/lg_1/2025?as_of=2026-01-01&venue=home"

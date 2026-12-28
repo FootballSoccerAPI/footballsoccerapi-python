@@ -67,7 +67,7 @@ def fsapi_call(path: str, **params: Any) -> Dict[str, Any]:
 
     req = urllib.request.Request(
         url, headers={"X-API-Key": key, "Accept": "application/json",
-                      "User-Agent": "footballsoccerapi-python/1.0.1"}
+                      "User-Agent": "footballsoccerapi-python/1.1.0"}
     )
 
     try:

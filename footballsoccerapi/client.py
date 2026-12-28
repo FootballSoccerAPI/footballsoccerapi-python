@@ -28,7 +28,7 @@ from .errors import (
     TransportError,
 )
 
-VERSION = "1.0.1"
+VERSION = "1.1.0"
 DEFAULT_BASE = "https://api.footballsoccerapi.com"
 
 
@@ -179,6 +179,10 @@ class Client:
     def match_lineups(self, match_id: str) -> Dict[str, Any]:
         return self.request(f"/v1/matches/{match_id}/lineups")
 
+    def match_events(self, match_id: str) -> Dict[str, Any]:
+        """Goals, cards and substitutions, minute by minute."""
+        return self.request(f"/v1/matches/{match_id}/events")
+
     def walk_matches(self, **filters: Any) -> Iterator[Dict[str, Any]]:
         """Every match matching the filters, one at a time.
 
@@ -207,12 +211,24 @@ class Client:
         """Every result of yesterday. The main call of a free key."""
         return self.request("/v1/results/yesterday", **params)
 
+    def results_today(self, **params: Any) -> Dict[str, Any]:
+        """Today's results so far."""
+        return self.request("/v1/results/today", **params)
+
+    def results(self, date_from: Optional[str] = None, date_to: Optional[str] = None, **params: Any) -> Dict[str, Any]:
+        """Results between two days, both included, as YYYY-MM-DD."""
+        return self.request("/v1/results", date_from=date_from, date_to=date_to, **params)
+
     def results_latest(self, **params: Any) -> Dict[str, Any]:
         """The latest results your plan reads."""
         return self.request("/v1/results/latest", **params)
 
+    def fixtures_today(self, **params: Any) -> Dict[str, Any]:
+        """What is played today."""
+        return self.request("/v1/fixtures/today", **params)
+
     def fixtures_upcoming(self, **params: Any) -> Dict[str, Any]:
-        """What is still to be played."""
+        """What is still to be played, in the next ``days``, up to 30."""
         return self.request("/v1/fixtures/upcoming", **params)
 
     # ----------------------------------------------------------------- clubs
@@ -223,6 +239,10 @@ class Client:
 
     def team(self, team_id: str) -> Dict[str, Any]:
         return self.request(f"/v1/teams/{team_id}")
+
+    def team_matches(self, team_id: str, **params: Any) -> Dict[str, Any]:
+        """A club's matches, seen from its side: ``opponent_name``, ``goals_for`` and ``goals_against``."""
+        return self.request(f"/v1/teams/{team_id}/matches", **params)
 
     def team_form(self, team_id: str, **params: Any) -> Dict[str, Any]:
         return self.request(f"/v1/teams/{team_id}/form", **params)
@@ -246,12 +266,21 @@ class Client:
     def leagues(self, **params: Any) -> Dict[str, Any]:
         return self.request("/v1/leagues", **params)
 
+    def league(self, league_id: str) -> Dict[str, Any]:
+        """One competition, with its seasons."""
+        return self.request(f"/v1/leagues/{league_id}")
+
+    def league_players(self, league_id: str, season: int, **params: Any) -> Dict[str, Any]:
+        """Top scorers, or the most of anything else with ``sort``, such as ``-assists``."""
+        return self.request(f"/v1/leagues/{league_id}/seasons/{season}/players", **params)
+
     def league_season_stats(self, league_id: str, season: int) -> Dict[str, Any]:
         """A competition-season summarised in one call."""
         return self.request(f"/v1/leagues/{league_id}/seasons/{season}/stats")
 
-    def standings(self, league_id: str, season: int) -> Dict[str, Any]:
-        return self.request(f"/v1/standings/{league_id}/{season}")
+    def standings(self, league_id: str, season: int, **params: Any) -> Dict[str, Any]:
+        """The table. ``as_of`` gives it as it stood on a day, and ``venue`` counts home or away matches only."""
+        return self.request(f"/v1/standings/{league_id}/{season}", **params)
 
     def countries(self, **params: Any) -> Dict[str, Any]:
         return self.request("/v1/countries", **params)
@@ -261,5 +290,9 @@ class Client:
         return self.request("/v1/grounds", **params)
 
     def live(self, **params: Any) -> Dict[str, Any]:
-        """In play now. The meta says how far behind the feed is."""
+        """In play now. The meta says how far behind the feed is, and when to ask again."""
         return self.request("/v1/live", **params)
+
+    def live_match(self, match_id: str) -> Dict[str, Any]:
+        """One match in play."""
+        return self.request(f"/v1/live/{match_id}")

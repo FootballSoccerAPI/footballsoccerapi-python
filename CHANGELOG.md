@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.1.0
+
+- New: `results()`, `results_today()`, `fixtures_today()`, `live_match()`, `match_events()`, `league()`, `league_players()` and `team_matches()`.
+- `standings()` takes `as_of` for the table on a day, and `venue` for home or away matches only.
+- Guides for the Premier League, the Champions League and live scores, each with a script in `examples/`.
+
 ## 1.0.1
 
 - An answer that breaks off part way raises `TransportError`, like any other lost connection. Before, Python's own `IncompleteRead` came through.

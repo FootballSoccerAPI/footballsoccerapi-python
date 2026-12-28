@@ -1,6 +1,6 @@
 # Football API for Python
 
-The official Python client for the **[Football Soccer API](https://footballsoccerapi.com)**: football results since 2012, live scores, fixtures, league tables, lineups and team statistics from 158 countries.
+The official Python client for the **[Football Soccer API](https://footballsoccerapi.com)**: football results since 2012, live scores, fixtures, league tables, lineups and team statistics from more than 1,300 competitions in over 170 countries.
 
 ```bash
 pip install git+https://github.com/FootballSoccerAPI/footballsoccerapi-python
@@ -18,6 +18,32 @@ for m in api.results_yesterday(country="England")["data"]:
 Python 3.9 or newer. Standard library only: nothing else is installed.
 
 There are two versions in here: one file with three functions, and the full client.
+
+---
+
+## Guides
+
+| Guide | What is in it |
+|---|---|
+| **[Premier League API](guides/premier-league.md)** | The table now and on any day, results, whole seasons, top scorers, form and head to head, fixtures |
+| **[Champions League API](guides/champions-league.md)** | Finding the competition, a whole season, extra time and penalties, one club's run, top scorers |
+| **[Live football scores](guides/live-scores.md)** | What is being played now, following the scores, who scored, the rest of the day |
+
+```python
+from footballsoccerapi import Client
+
+api = Client()
+
+# The Premier League table, 2025/26
+for t in api.standings("lg_24T9Z0G", 2025)["data"]["table"]:
+    print(t["position"], t["team_name"], t["points"])
+
+# Every match being played now
+for m in api.live()["data"]:
+    print(m["elapsed_minutes"], m["home_team_name"], m["home_goals"], "-", m["away_goals"], m["away_team_name"])
+```
+
+The other leagues work the same way. `api.leagues(q="bundesliga")` gives the id of a competition.
 
 ---
 
@@ -161,12 +187,15 @@ a figure being quoted without its base.
 export FSAPI_KEY="the key from your account"
 
 python examples/simple.py          # the simple client, start to finish
+python examples/premier_league.py   # the table, top scorers and next matches
+python examples/champions_league.py # a season, and those settled on penalties
+python examples/live_scores.py      # live scores in the terminal
 python examples/quickstart.py      # recent results
 python examples/walk_a_season.py   # walk a season with the cursor
 python examples/into_pandas.py     # into a DataFrame (needs pandas)
 ```
 
-`quickstart.py` runs on a free key. The others read a whole season, so they need the Archive plan.
+`quickstart.py` runs on a free key. `live_scores.py` needs the Live plan. The others read a whole season, so they need the Archive plan.
 
 ---
 
@@ -178,11 +207,21 @@ wrong thing, and raw integers are refused.
 
 ## What is in the archive
 
-Matches from July 2012 onwards across more than 900 competitions, with goals, cards, corners, shots, possession, lineups, formations, referees and grounds where the competition publishes them.
+Matches from July 2012 onwards across more than 1,300 competitions, with goals, cards, corners, shots, possession, lineups, formations, referees and grounds where the competition publishes them.
 
 Coverage varies by competition, and **every competition and season publishes its own fill rate per
 field**. That is the figure to build against rather than an archive-wide average, a field can be
 near complete in one competition and absent from another.
+
+## Questions
+
+**Is there a free football API for Python?** Yes. A [free key](https://footballsoccerapi.com/free-key) reads all of yesterday's matches in every country, with no card.
+
+**Can I get Premier League data in Python?** Yes: tables, results since 2012, fixtures, top scorers, lineups and live scores. Start with the [Premier League guide](guides/premier-league.md).
+
+**Does it have live scores?** Yes, on the Live plan, with `api.live()`. The [live score guide](guides/live-scores.md) follows them as they change.
+
+**Something is wrong or missing.** For the data or your account, use the [support page](https://footballsoccerapi.com/support). For this client, open an [issue](https://github.com/FootballSoccerAPI/footballsoccerapi-python/issues).
 
 ## Documentation
 
