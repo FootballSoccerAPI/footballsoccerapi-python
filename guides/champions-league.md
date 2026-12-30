@@ -3,7 +3,7 @@
 Champions League results, seasons, top scorers, fixtures and live scores in Python, from the [Football Soccer API](https://footballsoccerapi.com). Get a [key](https://footballsoccerapi.com/free-key), set it as `FSAPI_KEY`, and install the client:
 
 ```bash
-pip install git+https://github.com/FootballSoccerAPI/footballsoccerapi-python
+pip install footballsoccerapi
 ```
 
 ## Find the competition

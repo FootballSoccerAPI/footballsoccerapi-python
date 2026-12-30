@@ -3,7 +3,7 @@
 The official Python client for the **[Football Soccer API](https://footballsoccerapi.com)**: football results since 2012, live scores, fixtures, league tables, lineups and team statistics from more than 1,300 competitions in over 170 countries.
 
 ```bash
-pip install git+https://github.com/FootballSoccerAPI/footballsoccerapi-python
+pip install footballsoccerapi
 ```
 
 ```python

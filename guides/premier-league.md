@@ -3,7 +3,7 @@
 The Premier League table, results, fixtures, top scorers and live scores in a few lines of Python, from the [Football Soccer API](https://footballsoccerapi.com). Get a [key](https://footballsoccerapi.com/free-key), set it as `FSAPI_KEY`, and install the client:
 
 ```bash
-pip install git+https://github.com/FootballSoccerAPI/footballsoccerapi-python
+pip install footballsoccerapi
 ```
 
 The Premier League is `lg_24T9Z0G`, and a season goes by the year it starts in, so 2026/27 is `2026`:

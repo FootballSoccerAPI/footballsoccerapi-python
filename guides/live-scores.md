@@ -3,7 +3,7 @@
 Live scores of football matches from all over the world, with the minute, in a few lines of Python, from the [Football Soccer API](https://footballsoccerapi.com). Get a [key](https://footballsoccerapi.com/free-key), set it as `FSAPI_KEY`, and install the client:
 
 ```bash
-pip install git+https://github.com/FootballSoccerAPI/footballsoccerapi-python
+pip install footballsoccerapi
 ```
 
 Live scores need the [Live plan](https://footballsoccerapi.com/pricing).
